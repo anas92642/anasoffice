@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anas office menagment system — Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar (Noffice-inspired light SaaS theme) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="profile-box">
+          <div class="avatar">AO</div>
+          <div>
+            <div class="profile-name">Anas office menagment system</div>
+            <div class="profile-sub" id="sessionUser">Premium Ledger</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="Close sidebar">&times;</button>
+      </div>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-target="sec-summary">Dashboard</button>
+        <button type="button" class="nav-item" data-target="sec-entry">Daily Entry</button>
+        <button type="button" class="nav-item" data-target="sec-dates">Date Summaries</button>
+        <button type="button" class="nav-item" data-target="sec-clients">Clients</button>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="openSidebarBtn" aria-label="Open sidebar">&#9776;</button>
+          <div class="search-box">
+            <span class="search-icon">&#128269;</span>
+            <input type="text" id="clientSearch" placeholder="Search client..." />
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="uploadSyncBtn" class="btn btn-primary">Upload</button>
+          <button type="button" id="backupJsonBtn" class="btn btn-ghost">Backup JSON</button>
+          <button type="button" id="restoreJsonBtn" class="btn btn-ghost">Restore Backup</button>
+          <input type="file" id="restoreJsonInput" accept="application/json,.json" hidden />
+          <button type="button" id="openPasswordBtn" class="btn btn-ghost">Change Password</button>
+          <button type="button" id="exportCsvBtn" class="btn btn-ghost">Export CSV</button>
+          <button type="button" id="logoutBtn" class="btn btn-dark">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Welcome to your daily form accounting workspace</p>
+          </div>
+          <div class="date-pill-wrap">
+            <label for="ledgerDate">Date</label>
+            <input type="date" id="ledgerDate" />
+          </div>
+        </div>
+
+        <!-- Always-visible Total Summary KPI Cards -->
+        <section id="sec-summary" class="kpi-grid">
+          <div class="kpi-card kpi-today">
+            <div class="kpi-icon orange-icon">&#9889;</div>
+            <div class="kpi-label">Today Earning</div>
+            <div class="kpi-value" id="todayEarningBadge">PKR 0</div>
+            <div class="kpi-hint" id="todayEarningHint">Selected date receivable</div>
+          </div>
+
+          <div class="kpi-card kpi-featured" id="totalBaqayaBtn" title="Click to view full Total Baqaya breakdown">
+            <div class="kpi-icon dark-icon">&#8360;</div>
+            <div class="kpi-label">Total Baqaya</div>
+            <div class="kpi-value" id="totalBaqayaBadge">PKR 0</div>
+            <div class="kpi-hint">Click for Pending &amp; Advance</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon orange-icon">&#128196;</div>
+            <div class="kpi-label">Total Forms</div>
+            <div class="kpi-value" id="sumForms">0</div>
+            <div class="kpi-hint">All saved dates</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon green-icon">&#128176;</div>
+            <div class="kpi-label">Wasool Karny</div>
+            <div class="kpi-value" id="sumReceivable">PKR 0</div>
+            <div class="kpi-hint">Total receivable</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon blue-icon">&#9989;</div>
+            <div class="kpi-label">Wasool Howay</div>
+            <div class="kpi-value" id="sumCollected">PKR 0</div>
+            <div class="kpi-hint">Total collected</div>
+          </div>
+        </section>
+
+        <section class="summary-strip">
+          <div class="strip-item">
+            <span>Total Pending</span>
+            <strong class="text-danger" id="sumPending">PKR 0</strong>
+          </div>
+          <div class="strip-item">
+            <span>Total Advance</span>
+            <strong class="text-success" id="sumAdvance">PKR 0</strong>
+          </div>
+          <div class="strip-actions">
+            <span id="autoSaveStatus" class="autosave-pill">Auto-saved</span>
+            <button type="button" id="saveDayBtn" class="btn btn-dark">Save Day Record</button>
+            <button type="button" id="clearInputsBtn" class="btn btn-ghost">Clear Inputs</button>
+            <button type="button" id="deleteDateBtn" class="btn btn-danger-soft">Delete Selected Date</button>
+          </div>
+        </section>
+
+        <!-- Daily Entry Table (Rates hidden) -->
+        <section id="sec-entry" class="panel">
+          <div class="panel-head panel-head-row">
+            <div>
+              <h2>Daily Client Forms Entry</h2>
+              <p class="muted">Auto-calculates Wasool Karny &amp; Pending / Advance as you type</p>
+            </div>
+            <div class="entry-date-badge">
+              <span>Entry Date:</span>
+              <strong id="activeEntryDateLabel">—</strong>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="ledgerTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Client Name</th>
+                  <th>Forms</th>
+                  <th>Wasool Karny</th>
+                  <th>Wasool Howay</th>
+                  <th>Status / Baqaya</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="2">Daily Total</th>
+                  <th id="dayForms">0</th>
+                  <th id="dayReceivable">PKR 0</th>
+                  <th id="dayCollected">PKR 0</th>
+                  <th id="dayStatus">Clear</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <!-- Date-wise Summaries -->
+        <section id="sec-dates" class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Date-wise Summaries</h2>
+              <p class="muted">Open any date to edit or delete its record</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Forms</th>
+                  <th>Wasool Karny</th>
+                  <th>Wasool Howay</th>
+                  <th>Pending</th>
+                  <th>Advance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dateSummaryBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Clients Reference (Click name for individual summary report) -->
+        <section id="sec-clients" class="panel">
+          <div class="panel-head panel-head-row">
+            <div>
+              <h2>Clients</h2>
+              <p class="muted">Click any client name to view their individual summary report</p>
+            </div>
+            <button type="button" id="clearSelectedClientBtn" class="btn btn-ghost btn-sm" hidden>Show All Clients</button>
+          </div>
+          <div class="rates-grid" id="ratesGrid"></div>
+          <div id="clientReportCard" class="client-report-card" hidden></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Total Baqaya Modal -->
+  <div id="baqayaModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Total Baqaya Breakdown</h3>
+        <button type="button" class="close-btn" data-close="baqayaModal">&times;</button>
+      </div>
+      <div id="baqayaContent" class="modal-body"></div>
+    </div>
+  </div>
+
+    <!-- Change Password Modal -->
+  <div id="passwordModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Change Password</h3>
+        <button type="button" class="close-btn" data-close="passwordModal">&times;</button>
+      </div>
+      <form id="passwordForm" class="modal-body">
+        <div class="field">
+          <label for="currentPass">Current Password</label>
+          <input type="password" id="currentPass" required />
+        </div>
+        <div class="field">
+          <label for="newPass">New Password</label>
+          <input type="password" id="newPass" minlength="8" required />
+        </div>
+        <div class="field">
+          <label for="confirmPass">Confirm New Password</label>
+          <input type="password" id="confirmPass" minlength="8" required />
+        </div>
+        <p id="passMsg" class="info-text" hidden></p>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-dark">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anas office menagment system — Login</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-badge">AO</div>
+      <div>
+        <h1>Anas office menagment system</h1>
+        <p>Form Ledger &amp; Client Accounting</p>
+      </div>
+    </div>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="Enter username" required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter password" required />
+      </div>
+      <p id="loginError" class="error-text" hidden>Invalid username or password.</p>
+      <button type="submit" class="btn btn-primary full">Login</button>
+    </form>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      if (Auth.isLoggedIn()) {
+        window.location.replace("dashboard.html");
+        return;
+      }
+
+      const form = document.getElementById("loginForm");
+      const errorEl = document.getElementById("loginError");
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const user = document.getElementById("username").value.trim();
+        const pass = document.getElementById("password").value;
+        const res = await Auth.login(user, pass);
+        if (res.ok) {
+          window.location.href = "dashboard.html";
+        } else {
+          errorEl.textContent = res.message;
+          errorEl.hidden = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
